@@ -1,0 +1,50 @@
+# MCPize deployment + x402 pay-per-call pricing
+# Schema per https://mcpize.com/developers/publish-mcp-server (server config)
+# and https://mcpize.com/docs/monetization (pricing block).
+# NOTE: publish page says pricing is dashboard-managed; monetization docs say
+# the pricing block below is read and drift is flagged in the dashboard.
+# Browser execution order must verify the Payments tab matches this file.
+version: 1
+name: evm-audit-toolkit
+description: |
+  EVM Audit Toolkit: first-pass Solidity risk scan (delegatecall, tx.origin,
+  unchecked calls, reentrancy CEI ordering, timestamp dependence) plus exact
+  Keccak-256 utilities agents cannot reliably compute natively: ABI function
+  selectors, event topic0, EIP-55 address checksums, and calldata word decoding.
+  Deterministic, zero external APIs, pay per call in USDC on Base via x402.
+
+runtime: python
+entry: server.py
+
+build:
+  install: "true"   # stdlib only, nothing to install
+  command: "true"
+
+startCommand:
+  type: stdio
+  command: python3 server.py
+
+bridge:
+  mode: stdio
+
+pricing:
+  protocol: x402
+  network: base
+  recipient: "0x3AA4Fe1DA5Df8EECeb15a345f34C84C4b75B4F62"
+  asset: usdc
+  tools:
+    - name: solidity_risk_scan
+      price: "0.05"
+      description: Static Solidity risk scan with line numbers and severity
+    - name: abi_function_selector
+      price: "0.01"
+      description: 4-byte ABI function selector from a canonical signature
+    - name: evm_event_topic
+      price: "0.01"
+      description: Event topic0 hash from a canonical signature
+    - name: evm_address_checksum
+      price: "0.01"
+      description: Validate and EIP-55 checksum an EVM address
+    - name: evm_calldata_decode
+      price: "0.01"
+      description: Split calldata into selector and 32-byte argument words
